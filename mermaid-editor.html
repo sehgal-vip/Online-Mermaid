@@ -1070,9 +1070,6 @@ pie showData
         const serializer = new XMLSerializer();
         const svgString = serializer.serializeToString(clone);
 
-        const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(svgBlob);
-
         const img = new Image();
         img.onload = () => {
           const scale = 2;
@@ -1088,8 +1085,6 @@ pie showData
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          URL.revokeObjectURL(url);
-
           canvas.toBlob((blob) => {
             if (blob) {
               downloadBlob(blob, `mermaid-diagram-${Date.now()}.png`);
@@ -1100,11 +1095,10 @@ pie showData
         };
 
         img.onerror = () => {
-          URL.revokeObjectURL(url);
           alert('Failed to generate PNG. Try exporting as SVG instead.');
         };
 
-        img.src = url;
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
       }
 
       function downloadBlob(blob, filename) {
