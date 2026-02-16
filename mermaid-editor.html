@@ -1029,6 +1029,30 @@ pie showData
       }
 
       /* ===== Export PNG ===== */
+      function getSvgDimensions(svg) {
+        const w = svg.getAttribute('width');
+        const h = svg.getAttribute('height');
+        if (w && h) {
+          const wNum = parseFloat(w);
+          const hNum = parseFloat(h);
+          if (!isNaN(wNum) && !isNaN(hNum)) return { width: wNum, height: hNum };
+        }
+        const viewBox = svg.getAttribute('viewBox');
+        if (viewBox) {
+          const parts = viewBox.split(/\s+|,/);
+          if (parts.length >= 4) {
+            const width = parseFloat(parts[2]);
+            const height = parseFloat(parts[3]);
+            if (!isNaN(width) && !isNaN(height)) return { width, height };
+          }
+        }
+        const bbox = svg.getBBox && svg.getBBox();
+        if (bbox && bbox.width > 0 && bbox.height > 0) {
+          return { width: bbox.width, height: bbox.height };
+        }
+        return { width: 800, height: 600 };
+      }
+
       function exportPNG() {
         const svgEl = diagramContainer.querySelector('svg');
         if (!svgEl) {
@@ -1036,9 +1060,12 @@ pie showData
           return;
         }
 
+        const dims = getSvgDimensions(svgEl);
         const clone = svgEl.cloneNode(true);
         clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+        if (!clone.getAttribute('width')) clone.setAttribute('width', String(dims.width));
+        if (!clone.getAttribute('height')) clone.setAttribute('height', String(dims.height));
 
         const serializer = new XMLSerializer();
         const svgString = serializer.serializeToString(clone);
@@ -1049,9 +1076,11 @@ pie showData
         const img = new Image();
         img.onload = () => {
           const scale = 2;
+          const w = img.naturalWidth || dims.width;
+          const h = img.naturalHeight || dims.height;
           const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth * scale;
-          canvas.height = img.naturalHeight * scale;
+          canvas.width = Math.max(1, w) * scale;
+          canvas.height = Math.max(1, h) * scale;
           const ctx = canvas.getContext('2d');
 
           const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -1064,6 +1093,8 @@ pie showData
           canvas.toBlob((blob) => {
             if (blob) {
               downloadBlob(blob, `mermaid-diagram-${Date.now()}.png`);
+            } else {
+              alert('Failed to generate PNG. Try exporting as SVG instead.');
             }
           }, 'image/png');
         };
