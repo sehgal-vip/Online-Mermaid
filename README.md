@@ -1,6 +1,8 @@
 # Mermaid Editor & Visualizer
 
-A single standalone HTML file that serves as a Mermaid diagram editor and live visualizer. Edit Mermaid diagrams in real time with syntax highlighting, templates, export options, and theme switching.
+A single standalone HTML file that serves as a Mermaid diagram editor and live visualizer.
+
+**[Live Demo](https://vipulsehgal.com/projects/Online-Mermaid/)** | [GitHub](https://github.com/sehgal-vip/Online-Mermaid) Edit Mermaid diagrams in real time with syntax highlighting, templates, export options, and theme switching.
 
 ## Features
 
